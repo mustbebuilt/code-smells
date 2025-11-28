@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Excessive Parameters — Original vs Refactored (Demo)</title>
+    <link rel="stylesheet" href="../css/styles.css" />
+    <script src="smells-excessive.js" defer></script>
+    <script src="refactored-excessive.js" defer></script>
+  </head>
+
+  <body>
+    <h1>Excessive Parameters</h1>
+
+    <div class="controls" style="margin-bottom: 16px">
+      <button id="run-original">Run Original (Many Params)</button>
+      <button id="run-refactor" class="secondary">Run Refactored</button>
+      <button id="reset" class="secondary">Reset</button>
+    </div>
+
+    <div class="card" style="max-width: 600px; margin-bottom: 16px">
+      <h2>Input (editable)</h2>
+      <div>
+        <label
+          >First name <input id="first" type="text" value="Alice" />
+        </label>
+      </div>
+      <div>
+        <label>Last name <input id="last" type="text" value="Jones" /> </label>
+      </div>
+      <div>
+        <label>Age <input id="age" type="text" value="22" /> </label>
+      </div>
+      <div>
+        <label
+          >Street <input id="street" type="text" value="1 High St" />
+        </label>
+      </div>
+      <div>
+        <label>City <input id="city" type="text" value="Leeds" /> </label>
+      </div>
+      <div>
+        <label
+          >Postcode <input id="postcode" type="text" value="LS1 2AB" />
+        </label>
+      </div>
+      <div>
+        <label>
+          <input id="marketing" type="checkbox" checked />
+          Marketing Opt-In
+        </label>
+      </div>
+    </div>
+    <div class="card" style="max-width: 600px">
+      <h2>Result</h2>
+      <div id="result" class="output">
+        Run one of the functions to see the output here.
+      </div>
+    </div>
+
+    <script>
+      function readInput() {
+        return {
+          first: document.getElementById("first").value.trim(),
+          last: document.getElementById("last").value.trim(),
+          age: Number(document.getElementById("age").value),
+          street: document.getElementById("street").value.trim(),
+          city: document.getElementById("city").value.trim(),
+          postcode: document.getElementById("postcode").value.trim(),
+          marketing: document.getElementById("marketing").checked,
+        };
+      }
+
+      function showResult(data) {
+        const out = document.getElementById("result");
+        out.textContent =
+          typeof data === "string" ? data : JSON.stringify(data, null, 2);
+      }
+
+      document.getElementById("run-original").addEventListener("click", () => {
+        try {
+          const v = readInput();
+          const result = registerUserOriginal(
+            v.first,
+            v.last,
+            v.age,
+            v.street,
+            v.city,
+            v.postcode,
+            v.marketing
+          );
+          showResult(result);
+        } catch (e) {
+          showResult("Error: " + e.message);
+        }
+      });
+
+      document.getElementById("run-refactor").addEventListener("click", () => {
+        try {
+          const v = readInput();
+          const result = registerUserRefactored({
+            name: { first: v.first, last: v.last },
+            age: v.age,
+            address: { street: v.street, city: v.city, postcode: v.postcode },
+            marketingOptIn: v.marketing,
+          });
+          showResult(result);
+        } catch (e) {
+          showResult("Error: " + e.message);
+        }
+      });
+
+      document.getElementById("reset").addEventListener("click", () => {
+        document.getElementById("first").value = "Alice";
+        document.getElementById("last").value = "Jones";
+        document.getElementById("age").value = "22";
+        document.getElementById("street").value = "1 High St";
+        document.getElementById("city").value = "Leeds";
+        document.getElementById("postcode").value = "LS1 2AB";
+        document.getElementById("marketing").checked = true;
+        showResult("Run one of the functions to see the output here.");
+      });
+    </script>
+  </body>
+</html>
